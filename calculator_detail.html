@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Calculator — Openlov{% endblock %}
+{% block content %}
+<div class="container calc-detail-wrap" id="calc-detail-container">
+  <p style="color:var(--muted-foreground)">Loading…</p>
+</div>
+{% endblock %}
+{% block page_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const slug = window.location.pathname.split('/').pop();
+  const calc = typeof calculators !== 'undefined' ? calculators.find(c => c.slug === slug) : null;
+  const container = document.getElementById('calc-detail-container');
+
+  if (!calc) {
+    container.innerHTML = '<h1 class="font-editorial calc-detail-title">Calculator not found</h1><a href="/calculators" style="color:var(--primary)">Browse all calculators</a>';
+    return;
+  }
+  document.title = calc.name + ' — Openlov';
+
+  // Build initial values
+  const values = {};
+  calc.inputs.forEach(inp => { values[inp.key] = inp.default !== undefined ? inp.default : ''; });
+
+  function getResults() {
+    try { return calc.calculate(values); } catch(e) { return []; }
+  }
+
+  function renderResults() {
+    const resultsList = document.getElementById('results-list');
+    const results = getResults();
+    if (!results.length) {
+      resultsList.innerHTML = '<div class="empty-result">Enter values to see results</div>';
+      return;
+    }
+    resultsList.innerHTML = results.map(r => `
+      <div class="result-item ${r.highlight ? 'highlight' : ''}">
+        <div class="result-label">${r.label}</div>
+        ${r.type === 'code'
+          ? `<pre class="result-code">${r.value}</pre>`
+          : `<div class="result-value">${r.value}</div>`}
+      </div>`).join('');
+  }
+
+  function buildInputHtml(inp) {
+    const val = values[inp.key];
+    if (inp.type === 'select') {
+      const opts = (inp.options || []).map(o => `<option value="${o.value}" ${String(val) === o.value ? 'selected' : ''}>${o.label}</option>`).join('');
+      return `<select class="calc-select" data-key="${inp.key}" onchange="handleChange(this)">${opts}</select>`;
+    }
+    if (inp.type === 'textarea') {
+      return `<textarea class="calc-textarea" rows="6" data-key="${inp.key}" oninput="handleChange(this)" placeholder="${inp.placeholder || ''}">${val}</textarea>`;
+    }
+    // number, text, date
+    const extra = inp.type === 'number'
+      ? `min="${inp.min !== undefined ? inp.min : ''}" max="${inp.max !== undefined ? inp.max : ''}" step="${inp.step || 1}"`
+      : '';
+    const wrapClass = inp.prefix ? 'calc-input-with-prefix' : inp.suffix ? 'calc-input-with-suffix' : '';
+    const prefix = inp.prefix ? `<span class="prefix-label">${inp.prefix}</span>` : '';
+    const suffix = inp.suffix ? `<span class="suffix-label">${inp.suffix}</span>` : '';
+    return `<div class="${wrapClass}" style="position:relative">${prefix}<input type="${inp.type}" class="calc-input" data-key="${inp.key}" value="${val}" ${extra} placeholder="${inp.placeholder || ''}" oninput="handleChange(this)" onchange="handleChange(this)" />${suffix}</div>`;
+  }
+
+  window.handleChange = function(el) {
+    const key = el.dataset.key;
+    const inp = calc.inputs.find(i => i.key === key);
+    if (inp && inp.type === 'number') {
+      values[key] = el.value === '' ? '' : parseFloat(el.value);
+    } else {
+      values[key] = el.value;
+    }
+    renderResults();
+  };
+
+  let inputsHtml = calc.inputs.map(inp => `
+    <div class="calc-input-group">
+      <label>${inp.label}</label>
+      ${buildInputHtml(inp)}
+    </div>`).join('');
+
+  container.innerHTML = `
+    <a href="/calculators" class="back-link">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to Calculators
+    </a>
+    <h1 class="font-editorial calc-detail-title">${calc.name}</h1>
+    <p class="calc-detail-desc">${calc.description}</p>
+    <div class="calc-layout">
+      <div class="calc-panel">
+        <div class="calc-panel-label">Inputs</div>
+        <div class="calc-inputs-list">${inputsHtml}</div>
+      </div>
+      <div>
+        <div class="calc-panel-label">Results</div>
+        <div class="results-list" id="results-list"></div>
+      </div>
+    </div>`;
+
+  renderResults();
+});
+</script>
+{% endblock %}

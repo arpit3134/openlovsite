@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Openlov — Discover What Matters{% endblock %}
+
+{% block content %}
+<!-- ── Hero ── -->
+<section class="hero-section">
+  <div class="container">
+    <div class="hero-inner">
+      <h1 class="font-editorial hero-title animate-fade-in">The signal for<br>what's next</h1>
+      <p class="hero-subtitle animate-fade-in-delay">Discover articles, ideas, tools, and insights across every topic that matters.</p>
+      <form class="hero-search-wrap animate-fade-in-delay2" onsubmit="handleHeroSearch(event)">
+        <span class="hero-search-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </span>
+        <input id="hero-search" type="text" class="hero-search-input" placeholder="Search articles, topics, and resources…" autocomplete="off" />
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ── Topic Explorer ── -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="font-editorial section-title">Explore topics</h2>
+        <p class="section-subtitle">Dive into subjects that matter to you</p>
+      </div>
+      <a href="/topics" class="section-link">
+        All topics
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+    <div class="topics-grid" id="topics-grid"></div>
+  </div>
+</section>
+
+<!-- ── Newsletter ── -->
+<section class="newsletter-section">
+  <div class="container">
+    <div class="newsletter-inner">
+      <h2 class="font-editorial newsletter-title">Stay in the loop</h2>
+      <p class="newsletter-sub">Get the most important discoveries delivered to your inbox every week. No noise, just signal.</p>
+      <form class="newsletter-form" id="newsletter-form">
+        <input type="email" class="newsletter-input" placeholder="your@email.com" required />
+        <button type="submit" class="newsletter-btn">
+          Subscribe
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+function handleHeroSearch(e) {
+  e.preventDefault();
+  const q = document.getElementById('hero-search').value.trim();
+  if (q) window.location.href = '/search?q=' + encodeURIComponent(q);
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const grid = document.getElementById('topics-grid');
+  if (!grid || typeof topics === 'undefined') return;
+  topics.forEach(t => {
+    const a = document.createElement('a');
+    a.href = '/topics/' + t.slug;
+    a.className = 'topic-card';
+    a.innerHTML = `<span class="topic-icon">${t.icon}</span><span class="topic-name">${t.name}</span><span class="topic-count">${t.articleCount} articles</span>`;
+    grid.appendChild(a);
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Articles — Openlov{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1 class="font-editorial page-title">Articles</h1>
+    <p class="page-subtitle">Explore ideas and insights across every topic</p>
+    <div class="articles-grid" id="articles-grid"></div>
+  </div>
+</section>
+{% endblock %}
+{% block page_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const grid = document.getElementById('articles-grid');
+  if (!grid || typeof articles === 'undefined') return;
+  articles.forEach(a => {
+    const el = document.createElement('a');
+    el.href = '/articles/' + a.slug;
+    el.className = 'article-card';
+    el.innerHTML = `<div class="article-card-img-wrap"><img src="${a.image}" alt="${a.title}" loading="lazy"/></div>
+      <div class="article-card-body">
+        <div class="article-card-meta"><span class="topic-chip sm">${a.topic}</span></div>
+        <h3 class="article-card-title">${a.title}</h3>
+        <p class="article-card-excerpt">${a.excerpt}</p>
+        <div class="article-card-footer"><span>${a.author.name}</span><span class="sep">·</span><span>${a.readTime} min read</span><span class="sep">·</span><span>${new Date(a.publishedAt).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div>
+      </div>`;
+    grid.appendChild(el);
+  });
+});
+</script>
+{% endblock %}

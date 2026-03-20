@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Tools & Resources — Openlov{% endblock %}
+{% block content %}
+<div class="container" style="padding-top:3rem;padding-bottom:4rem">
+  <h1 class="font-editorial" style="font-size:clamp(2rem,5vw,3rem);font-weight:500;color:var(--foreground);margin-bottom:0.75rem">Tools & Resources</h1>
+  <p style="font-size:1.125rem;color:var(--muted-foreground);margin-bottom:2rem;max-width:42rem">Curated tools across AI, development, design, productivity, and finance.</p>
+  <div class="tools-search-wrap">
+    <span class="tools-search-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span>
+    <input id="tools-search" type="text" class="tools-search-input" placeholder="Search tools…" oninput="filterTools()" />
+  </div>
+  <div class="filter-chips" id="tool-filter-chips"></div>
+  <div class="tools-grid" id="tools-grid"></div>
+  <div id="tools-empty" class="empty-state hidden">
+    <p class="empty-title">No tools found</p>
+    <p class="empty-text">Try a different search or category.</p>
+  </div>
+</div>
+{% endblock %}
+{% block page_scripts %}
+<script>
+let activeCategory = 'all';
+let searchQuery = '';
+
+function filterTools() {
+  searchQuery = document.getElementById('tools-search').value.toLowerCase();
+  renderTools();
+}
+
+function setCategory(cat) {
+  activeCategory = cat;
+  document.querySelectorAll('.filter-chip').forEach(c => {
+    c.classList.toggle('active', c.dataset.cat === cat);
+  });
+  renderTools();
+}
+
+function renderTools() {
+  const grid = document.getElementById('tools-grid');
+  const empty = document.getElementById('tools-empty');
+  const urlCat = new URLSearchParams(window.location.search).get('category') || activeCategory;
+
+  const filtered = (typeof tools !== 'undefined' ? tools : []).filter(t => {
+    const matchSearch = t.name.toLowerCase().includes(searchQuery) || t.description.toLowerCase().includes(searchQuery);
+    const matchCat = activeCategory === 'all' || t.category === activeCategory;
+    return matchSearch && matchCat;
+  });
+
+  grid.innerHTML = '';
+  if (filtered.length === 0) {
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+  filtered.forEach(t => {
+    const catInfo = typeof toolCategories !== 'undefined' ? toolCategories.find(c => c.slug === t.category) : null;
+    const icon = catInfo ? catInfo.icon : '🔧';
+    const a = document.createElement('a');
+    a.href = t.websiteUrl;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.className = 'tool-card';
+    a.innerHTML = `<div class="tool-card-header">
+      <div class="tool-card-icon-wrap">
+        <div class="tool-cat-icon">${icon}</div>
+        <span class="tool-card-name">${t.name}</span>
+      </div>
+      <svg class="tool-ext-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+    </div>
+    <p class="tool-card-desc">${t.description}</p>
+    <div class="tool-tags">${t.tags.slice(0,2).map(tag => `<span class="tool-tag">${tag}</span>`).join('')}</div>`;
+    grid.appendChild(a);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const chipsContainer = document.getElementById('tool-filter-chips');
+  // Check URL param
+  const urlCat = new URLSearchParams(window.location.search).get('category');
+  if (urlCat) activeCategory = urlCat;
+
+  // All chip
+  const allChip = document.createElement('button');
+  allChip.className = 'filter-chip' + (activeCategory === 'all' ? ' active' : '');
+  allChip.dataset.cat = 'all';
+  allChip.textContent = 'All';
+  allChip.onclick = () => setCategory('all');
+  chipsContainer.appendChild(allChip);
+
+  if (typeof toolCategories !== 'undefined') {
+    toolCategories.filter(c => c.slug !== 'calculators').forEach(cat => {
+      const chip = document.createElement('button');
+      chip.className = 'filter-chip' + (activeCategory === cat.slug ? ' active' : '');
+      chip.dataset.cat = cat.slug;
+      chip.textContent = cat.name;
+      chip.onclick = () => setCategory(cat.slug);
+      chipsContainer.appendChild(chip);
+    });
+  }
+  renderTools();
+});
+</script>
+{% endblock %}

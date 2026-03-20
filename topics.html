@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Topics — Openlov{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1 class="font-editorial page-title">Topics</h1>
+    <p class="page-subtitle">Browse everything by subject</p>
+    <div class="topics-full-grid" id="topics-full-grid"></div>
+  </div>
+</section>
+{% endblock %}
+{% block page_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const grid = document.getElementById('topics-full-grid');
+  if (!grid || typeof topics === 'undefined') return;
+  topics.forEach(t => {
+    const a = document.createElement('a');
+    a.href = '/topics/' + t.slug;
+    a.className = 'topic-card-full';
+    a.innerHTML = `<span class="topic-icon">${t.icon}</span><div><div class="topic-name">${t.name}</div><div class="topic-desc">${t.description}</div><span class="topic-count">${t.articleCount} articles</span></div>`;
+    grid.appendChild(a);
+  });
+});
+</script>
+{% endblock %}

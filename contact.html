@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Contact — Openlov{% endblock %}
+{% block content %}
+<section class="contact-section">
+  <div class="container">
+    <div class="contact-body">
+      <h1 class="font-editorial page-title">Get in touch</h1>
+      <p class="page-subtitle">Have a question, suggestion, or want to submit content? We'd love to hear from you.</p>
+      <form id="contact-form">
+        <div class="form-group">
+          <label class="form-label">Name</label>
+          <input type="text" name="name" class="form-input" placeholder="Your name" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-input" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Message</label>
+          <textarea name="message" rows="5" class="form-textarea" placeholder="Your message…" required></textarea>
+        </div>
+        <button type="submit" class="submit-btn">Send message</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

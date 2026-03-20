@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Topic — Openlov{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container" id="topic-detail-container">
+    <p style="color:var(--muted-foreground)">Loading…</p>
+  </div>
+</section>
+{% endblock %}
+{% block page_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const slug = window.location.pathname.split('/').pop();
+  const topic = typeof topics !== 'undefined' ? topics.find(t => t.slug === slug) : null;
+  const container = document.getElementById('topic-detail-container');
+  if (!topic) { container.innerHTML = '<h1 class="font-editorial page-title">Topic not found</h1><a href="/topics" style="color:var(--primary)">Browse all topics</a>'; return; }
+
+  const topicArticles = (typeof articles !== 'undefined' ? articles : []).filter(a => a.topic === slug);
+  const topicNews = (typeof news !== 'undefined' ? news : []).filter(n => n.topic === slug);
+
+  let html = `<a href="/topics" class="back-link"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> All Topics</a>
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:0.5rem">
+      <span style="font-size:2.5rem">${topic.icon}</span>
+      <h1 class="font-editorial page-title" style="margin-bottom:0">${topic.name}</h1>
+    </div>
+    <p class="page-subtitle">${topic.description}</p>`;
+
+  if (topicArticles.length) {
+    html += `<h2 style="font-family:'Newsreader',serif;font-size:1.25rem;font-weight:500;color:var(--foreground);margin-bottom:1rem">Articles</h2><div class="articles-grid" style="margin-bottom:2.5rem">`;
+    topicArticles.forEach(a => {
+      html += `<a href="/articles/${a.slug}" class="article-card">
+        <div class="article-card-img-wrap"><img src="${a.image}" alt="${a.title}" loading="lazy"/></div>
+        <div class="article-card-body">
+          <div class="article-card-meta"><span class="topic-chip sm">${a.topic}</span></div>
+          <h3 class="article-card-title">${a.title}</h3>
+          <p class="article-card-excerpt">${a.excerpt}</p>
+          <div class="article-card-footer"><span>${a.author.name}</span><span class="sep">·</span><span>${a.readTime} min read</span></div>
+        </div></a>`;
+    });
+    html += `</div>`;
+  }
+
+  if (topicNews.length) {
+    html += `<h2 style="font-family:'Newsreader',serif;font-size:1.25rem;font-weight:500;color:var(--foreground);margin-bottom:1rem">News</h2>`;
+    topicNews.forEach(n => {
+      html += `<a href="${n.externalUrl}" target="_blank" rel="noopener" class="news-card">
+        <div class="news-card-info">
+          <div class="news-card-chips"><span class="topic-chip sm">${n.topic}</span>${n.trending ? '<span class="news-trending">Trending</span>' : ''}</div>
+          <div class="news-card-title">${n.title}</div>
+          <div class="news-card-meta"><span>${n.source}</span><span class="sep">·</span><span>${new Date(n.publishedAt).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div>
+        </div>
+        <svg class="ext-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </a>`;
+    });
+  }
+
+  if (!topicArticles.length && !topicNews.length) {
+    html += `<div class="empty-state"><p class="empty-title">No content yet</p><p class="empty-text">Content for this topic will appear here soon.</p></div>`;
+  }
+
+  container.innerHTML = html;
+});
+</script>
+{% endblock %}

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Openlov — Discover what matters across the internet. Articles, tools, and insights — all in one place." />
+  <title>{% block title %}Openlov — Discover What Matters{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script>
+    // Apply theme before render to prevent flash
+    (function(){
+      const t = localStorage.getItem('openlov-theme') || 'dark';
+      if (t === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header class="sticky-header">
+  <div class="container header-inner">
+    <a href="/" class="logo">Openlov</a>
+
+    <nav class="nav-desktop">
+      <a href="/discover" class="nav-link">Discover</a>
+      <a href="/topics" class="nav-link">Topics</a>
+      <a href="/collections" class="nav-link">Collections</a>
+      <a href="/articles" class="nav-link">Articles</a>
+      <div class="dropdown-wrap" id="tools-dropdown-wrap">
+        <button class="nav-link" type="button">
+          Tools
+          <svg class="chevron-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="dropdown-menu">
+          <a href="/resources" class="dropdown-item">All Tools</a>
+          <a href="/calculators" class="dropdown-item">Calculators</a>
+          <a href="/resources?category=ai" class="dropdown-item">AI Tools</a>
+          <a href="/resources?category=developer" class="dropdown-item">Developer Tools</a>
+          <a href="/resources?category=design" class="dropdown-item">Design Tools</a>
+          <a href="/resources?category=productivity" class="dropdown-item">Productivity</a>
+          <a href="/resources?category=finance" class="dropdown-item">Finance Tools</a>
+        </div>
+      </div>
+      <a href="/trending" class="nav-link">Trending</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="icon-btn" onclick="openSearch()" aria-label="Search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+      <button class="icon-btn" onclick="toggleTheme()" aria-label="Toggle theme">
+        <svg class="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="theme-icon-moon" style="display:none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button class="icon-btn hamburger-btn" onclick="toggleMobileMenu()" aria-label="Menu">
+        <svg id="hamburger-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <svg id="close-icon" style="display:none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div class="mobile-menu" id="mobile-menu">
+    <nav class="container mobile-nav">
+      <a href="/discover" class="mobile-nav-link">Discover</a>
+      <a href="/topics" class="mobile-nav-link">Topics</a>
+      <a href="/collections" class="mobile-nav-link">Collections</a>
+      <a href="/articles" class="mobile-nav-link">Articles</a>
+      <button class="mobile-nav-link" onclick="toggleMobileTools()" style="text-align:left; display:flex; align-items:center; justify-content:space-between; width:100%;">
+        Tools
+        <svg id="mobile-tools-chevron" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 0.15s"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="mobile-submenu hidden" id="mobile-tools-submenu">
+        <a href="/resources" class="mobile-nav-link">All Tools</a>
+        <a href="/calculators" class="mobile-nav-link">Calculators</a>
+        <a href="/resources?category=ai" class="mobile-nav-link">AI Tools</a>
+        <a href="/resources?category=developer" class="mobile-nav-link">Developer</a>
+        <a href="/resources?category=design" class="mobile-nav-link">Design</a>
+        <a href="/resources?category=productivity" class="mobile-nav-link">Productivity</a>
+        <a href="/resources?category=finance" class="mobile-nav-link">Finance</a>
+      </div>
+      <a href="/trending" class="mobile-nav-link">Trending</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ── Search Overlay ── -->
+<div class="search-overlay" id="search-overlay">
+  <div class="search-overlay-inner">
+    <form class="search-overlay-form" onsubmit="handleSearchSubmit(event)">
+      <span class="search-icon-left">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </span>
+      <input id="search-overlay-input" type="text" class="search-overlay-input" placeholder="Search everything…" autocomplete="off" />
+      <button type="button" class="search-close-btn" onclick="closeSearch()">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </form>
+    <p class="popular-topics-label">Popular topics</p>
+    <div class="topic-chips" id="overlay-topic-chips"></div>
+  </div>
+</div>
+
+{% block content %}{% endblock %}
+
+<!-- ── Footer ── -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="/" class="logo">Openlov</a>
+        <p class="footer-tagline">Discover what matters across the internet. Articles, tools, and insights — all in one place.</p>
+      </div>
+      <div>
+        <h4 class="footer-heading">Discover</h4>
+        <ul class="footer-links">
+          <li><a href="/trending">Trending</a></li>
+          <li><a href="/topics">Topics</a></li>
+          <li><a href="/collections">Collections</a></li>
+          <li><a href="/articles">Articles</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-heading">Topics</h4>
+        <ul class="footer-links">
+          <li><a href="/topics/technology">Technology</a></li>
+          <li><a href="/topics/ai">AI & ML</a></li>
+          <li><a href="/topics/business">Business</a></li>
+          <li><a href="/topics/science">Science</a></li>
+          <li><a href="/topics/design">Design</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-heading">Company</h4>
+        <ul class="footer-links">
+          <li><a href="/about">About</a></li>
+          <li><a href="/contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2026 Openlov. All rights reserved.</p>
+      <div class="footer-legal">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/data.js') }}"></script>
+<script src="{{ url_for('static', filename='js/calculators.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script>
+function handleSearchSubmit(e) {
+  e.preventDefault();
+  const q = document.getElementById('search-overlay-input').value.trim();
+  if (q) { closeSearch(); window.location.href = '/search?q=' + encodeURIComponent(q); }
+}
+// Populate overlay topic chips
+document.addEventListener('DOMContentLoaded', () => {
+  const container = document.getElementById('overlay-topic-chips');
+  if (container && typeof topics !== 'undefined') {
+    topics.filter(t => t.featured).forEach(t => {
+      const btn = document.createElement('button');
+      btn.className = 'topic-chip-btn';
+      btn.textContent = t.icon + ' ' + t.name;
+      btn.onclick = () => { closeSearch(); window.location.href = '/topics/' + t.slug; };
+      container.appendChild(btn);
+    });
+  }
+});
+</script>
+{% block page_scripts %}{% endblock %}
+</body>
+</html>

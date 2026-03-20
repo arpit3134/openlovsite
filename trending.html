@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Trending — Openlov{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1 class="font-editorial page-title">Trending</h1>
+    <p class="page-subtitle">What the internet is talking about right now</p>
+    <div id="trending-news"></div>
+  </div>
+</section>
+{% endblock %}
+{% block page_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const container = document.getElementById('trending-news');
+  const trendingNews = typeof news !== 'undefined' ? news.filter(n => n.trending) : [];
+  if (!trendingNews.length) {
+    container.innerHTML = `<div class="empty-state"><p class="empty-title">Nothing trending yet</p><p class="empty-text">Trending content will appear here as it's published.</p></div>`;
+    return;
+  }
+  trendingNews.forEach(n => {
+    container.innerHTML += `<a href="${n.externalUrl}" target="_blank" rel="noopener" class="news-card">
+      <div class="news-card-info">
+        <div class="news-card-chips"><span class="topic-chip sm">${n.topic}</span><span class="news-trending">Trending</span></div>
+        <div class="news-card-title">${n.title}</div>
+        <p style="font-size:0.8125rem;color:var(--muted-foreground);margin-top:0.25rem">${n.summary}</p>
+        <div class="news-card-meta"><span>${n.source}</span><span class="sep">·</span><span>${new Date(n.publishedAt).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div>
+      </div>
+      <svg class="ext-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+    </a>`;
+  });
+});
+</script>
+{% endblock %}

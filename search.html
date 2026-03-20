@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Search — Openlov{% endblock %}
+{% block content %}
+<section class="search-results-section">
+  <div class="container">
+    <div class="search-results-header">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <h1 class="font-editorial page-title" style="margin-bottom:0" id="search-heading">Search</h1>
+    </div>
+    <p class="search-results-count" id="search-count"></p>
+    <div id="search-results-body"></div>
+  </div>
+</section>
+{% endblock %}
+{% block page_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const query = params.get('q') || '';
+  const q = query.toLowerCase();
+  document.title = query ? `"${query}" — Openlov` : 'Search — Openlov';
+  document.getElementById('search-heading').textContent = query ? `Results for "${query}"` : 'Search';
+
+  const matchedArticles = query ? (typeof articles !== 'undefined' ? articles : []).filter(a => a.title.toLowerCase().includes(q) || a.excerpt.toLowerCase().includes(q) || a.topic.includes(q)) : [];
+  const matchedNews = query ? (typeof news !== 'undefined' ? news : []).filter(n => n.title.toLowerCase().includes(q) || n.topic.includes(q)) : [];
+  const matchedResources = query ? (typeof resources !== 'undefined' ? resources : []).filter(r => r.title.toLowerCase().includes(q) || r.shortDescription.toLowerCase().includes(q) || r.topic.includes(q)) : [];
+  const total = matchedArticles.length + matchedNews.length + matchedResources.length;
+
+  document.getElementById('search-count').textContent = query ? `${total} result${total !== 1 ? 's' : ''} found` : '';
+
+  let html = '';
+
+  if (matchedArticles.length) {
+    html += `<div class="search-group"><div class="search-group-label">Articles</div><div class="articles-grid">`;
+    matchedArticles.forEach(a => {
+      html += `<a href="/articles/${a.slug}" class="article-card">
+        <div class="article-card-img-wrap"><img src="${a.image}" alt="${a.title}" loading="lazy"/></div>
+        <div class="article-card-body">
+          <div class="article-card-meta"><span class="topic-chip sm">${a.topic}</span></div>
+          <h3 class="article-card-title">${a.title}</h3>
+          <p class="article-card-excerpt">${a.excerpt}</p>
+          <div class="article-card-footer"><span>${a.author.name}</span><span class="sep">·</span><span>${a.readTime} min read</span></div>
+        </div></a>`;
+    });
+    html += `</div></div>`;
+  }
+
+  if (matchedNews.length) {
+    html += `<div class="search-group"><div class="search-group-label">News</div>`;
+    matchedNews.forEach(n => {
+      html += `<a href="${n.externalUrl}" target="_blank" rel="noopener" class="news-card">
+        <div class="news-card-info">
+          <div class="news-card-chips"><span class="topic-chip sm">${n.topic}</span>${n.trending ? '<span class="news-trending">Trending</span>' : ''}</div>
+          <div class="news-card-title">${n.title}</div>
+          <div class="news-card-meta"><span>${n.source}</span><span class="sep">·</span><span>${new Date(n.publishedAt).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div>
+        </div>
+        <svg class="ext-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </a>`;
+    });
+    html += `</div>`;
+  }
+
+  if (matchedResources.length) {
+    html += `<div class="search-group"><div class="search-group-label">Tools & Resources</div><div class="resources-grid">`;
+    matchedResources.forEach(r => {
+      html += `<a href="/resources/${r.slug}" class="resource-card">
+        <div class="resource-card-img"><img src="${r.coverImage}" alt="${r.title}" loading="lazy"/></div>
+        <div class="resource-card-body">
+          <div class="resource-card-meta"><span class="topic-chip sm">${r.topic}</span></div>
+          <div class="resource-card-title">${r.title}</div>
+          <div class="resource-card-desc">${r.shortDescription}</div>
+        </div></a>`;
+    });
+    html += `</div></div>`;
+  }
+
+  if (total === 0 && query) {
+    html = `<div class="empty-state"><p class="empty-title">No results found</p><p class="empty-text">Try a different search term.</p></div>`;
+  } else if (!query) {
+    html = `<div class="empty-state"><p class="empty-title">Enter a search term</p><p class="empty-text">Search across articles, news, and tools.</p></div>`;
+  }
+
+  document.getElementById('search-results-body').innerHTML = html;
+});
+</script>
+{% endblock %}
